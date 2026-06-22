@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-square-poll-vertical logo-icon"></i>
+                    <span class="logo-text">BQ Tracker</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <i class="fa-solid fa-house-chimney"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="https://cloud.google.com/bigquery/docs/release-notes" target="_blank" class="nav-item">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>Official Docs</span>
+                </a>
+                <a href="https://github.com/GoogleCloudPlatform" target="_blank" class="nav-item">
+                    <i class="fa-brands fa-github"></i>
+                    <span>GitHub Repos</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">
+                        <i class="fa-solid fa-user-astronaut"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Developer</span>
+                        <span class="user-role">Cloud Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1>BigQuery Release Notes</h1>
+                    <p class="subtitle">Monitor official updates, features, and breaking changes in real time.</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="sync-status" id="sync-status">
+                        <span class="status-dot green"></span>
+                        <span class="status-text">Loading feed...</span>
+                    </div>
+                    <button class="btn btn-primary" id="btn-refresh" title="Force Refresh Feed">
+                        <i class="fa-solid fa-arrows-rotate" id="refresh-icon"></i>
+                        <span>Sync Now</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Analytics Panel -->
+            <section class="analytics-row">
+                <div class="stat-card total">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Releases</span>
+                        <i class="fa-solid fa-calendar-days stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="stat-total-releases">0</div>
+                    <div class="stat-sub">Across all categories</div>
+                </div>
+                
+                <div class="stat-card features">
+                    <div class="stat-header">
+                        <span class="stat-title">Features</span>
+                        <i class="fa-solid fa-circle-check stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="stat-features">0</div>
+                    <div class="stat-sub">New capabilities</div>
+                </div>
+                
+                <div class="stat-card announcements">
+                    <div class="stat-header">
+                        <span class="stat-title">Announcements</span>
+                        <i class="fa-solid fa-bullhorn stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="stat-announcements">0</div>
+                    <div class="stat-sub">Product notifications</div>
+                </div>
+
+                <div class="stat-card alerts">
+                    <div class="stat-header">
+                        <span class="stat-title">Critical & Issues</span>
+                        <i class="fa-solid fa-triangle-exclamation stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="stat-alerts">0</div>
+                    <div class="stat-sub">Breaking changes & bugs</div>
+                </div>
+            </section>
+
+            <!-- Filter & Search Controls -->
+            <section class="controls-card">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search releases by keyword (e.g. Gemini, UDFs, Vector)...">
+                    <button class="clear-search-btn" id="clear-search" style="display: none;">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="filters-row">
+                    <div class="category-filters" id="category-chips">
+                        <button class="chip active" data-category="all">
+                            <span>All Releases</span>
+                            <span class="badge" id="badge-all">0</span>
+                        </button>
+                        <button class="chip" data-category="Feature">
+                            <span class="dot green"></span>
+                            <span>Features</span>
+                            <span class="badge" id="badge-feature">0</span>
+                        </button>
+                        <button class="chip" data-category="Announcement">
+                            <span class="dot blue"></span>
+                            <span>Announcements</span>
+                            <span class="badge" id="badge-announcement">0</span>
+                        </button>
+                        <button class="chip" data-category="Breaking">
+                            <span class="dot red"></span>
+                            <span>Breaking</span>
+                            <span class="badge" id="badge-breaking">0</span>
+                        </button>
+                        <button class="chip" data-category="Change">
+                            <span class="dot orange"></span>
+                            <span>Changes</span>
+                            <span class="badge" id="badge-change">0</span>
+                        </button>
+                        <button class="chip" data-category="Issue">
+                            <span class="dot purple"></span>
+                            <span>Issues</span>
+                            <span class="badge" id="badge-issue">0</span>
+                        </button>
+                    </div>
+                    
+                    <div class="sort-selector">
+                        <label for="sort-order">Sort Order:</label>
+                        <div class="select-wrapper">
+                            <select id="sort-order">
+                                <option value="desc">Newest First</option>
+                                <option value="asc">Oldest First</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Release Timeline Section -->
+            <section class="timeline-container">
+                <!-- Loader -->
+                <div class="loader-wrapper" id="loader">
+                    <div class="spinner"></div>
+                    <p>Fetching the latest BigQuery updates...</p>
+                </div>
+
+                <!-- Error Alert -->
+                <div class="error-wrapper" id="error-alert" style="display: none;">
+                    <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                    <h3>Failed to Load Feed</h3>
+                    <p id="error-message">Could not connect to the release feed. Please try again later.</p>
+                    <button class="btn btn-secondary" id="btn-retry">
+                        <i class="fa-solid fa-rotate-left"></i> Retry
+                    </button>
+                </div>
+
+                <!-- No Results -->
+                <div class="no-results-wrapper" id="no-results" style="display: none;">
+                    <i class="fa-solid fa-folder-open empty-icon"></i>
+                    <h3>No releases match your search</h3>
+                    <p>Try adjusting your filters or search keywords.</p>
+                    <button class="btn btn-secondary" id="btn-reset-filters">Reset Filters</button>
+                </div>
+
+                <!-- Active Timeline -->
+                <div class="timeline" id="releases-timeline">
+                    <!-- Dynamic Content Loaded via JS -->
+                </div>
+            </section>
+
+            <footer class="app-footer">
+                <div class="footer-links">
+                    <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank">
+                        <i class="fa-solid fa-rss rss-icon"></i> RSS Feed XML
+                    </a>
+                </div>
+                <p>Google BigQuery Release Tracker &copy; 2026. Made with Flask & Vanilla Tech.</p>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
